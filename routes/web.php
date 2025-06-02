@@ -12,8 +12,8 @@ Route::get('/test', function() {
 
 Route::get('/media', function () {
     return response()->json([
-        ['id' => 1, 'title' => 'Мстители', 'type' => 'movie'],
-        ['id' => 2, 'title' => 'Ходячие мертвецы', 'type' => 'series'],
-        ['id' => 3, 'title' => 'Наруто', 'type' => 'anime']
+        ['id' => 1, 'title' => 'Мстители', 'type' => 'movie', 'rating' => '1', 'status' => 'planned'],
+        ['id' => 2, 'title' => 'Ходячие мертвецы', 'type' => 'series', 'rating' => '5', 'status' => 'watching'],
+        ['id' => 3, 'title' => 'Наруто', 'type' => 'anime', 'rating' => '10', 'status' => 'completed']
     ]);
 });
