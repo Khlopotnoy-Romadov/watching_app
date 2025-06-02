@@ -23,3 +23,4 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::apiResource('media', MediaController::class);
 });
 
+Route::apiResource('media', MediaController::class);

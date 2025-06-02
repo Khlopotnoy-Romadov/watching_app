@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use Illuminate\Http\Request;
+use App\Models\Media;
 
 class MediaController extends Controller
 {
@@ -11,15 +12,33 @@ class MediaController extends Controller
      */
     public function index()
     {
-        return MediaItem::where('user_id', auth()->id())->get();
+        // return response()->json([
+        //     ['id' => 1, 'title' => 'Мстители', 'type' => 'movie', 'rating' => '1', 'status' => 'planned'],
+        //     ['id' => 2, 'title' => 'Ходячие мертвецы', 'type' => 'series', 'rating' => '5', 'status' => 'watching'],
+        //     ['id' => 3, 'title' => 'Наруто', 'type' => 'anime', 'rating' => '10', 'status' => 'completed']
+        // ]);
+        // Следующую строку добавить после доработки модели Media
+        // return response()->json(Media::all()); 
+        return response()->json(Media::all());
     }
 
     /**
      * Store a newly created resource in storage.
      */
     public function store(Request $request)
-    {
-        return MediaItem::create($request->all() + ['user_id' => auth()->id()]);
+        {
+            $validated = $request->validate([
+            'title' => 'required|string|max:255',
+            'type' => 'required|in:movie,series,anime',
+            'status' => 'required|in:planned,watching,completed,dropped',
+            'rating' => 'nullable|integer|between:0,10',
+            'notes' => 'nullable|string',
+            'poster_url' => 'nullable|url',
+            'episodes_watched' => 'nullable|integer',
+            'total_episodes' => 'nullable|integer'
+        ]);
+
+        return Media::create($validated + ['user_id' => auth()->id()]);
     }
 
     /**
