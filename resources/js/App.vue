@@ -1,59 +1,38 @@
 <template>
   <div class="app-container">
-    <header class="header">
-      <h1 class="title">МОЙ КИНОТРЕКЕР 🎬</h1>
-      <div class="search-container">
-        <input 
-          type="text" 
-          placeholder="Введите название..." 
-          class="search-input"
-        >
-      </div>
-    </header>
+
+    <Header />
 
     <div class="filters-container">
-      <button 
-        v-for="filter in filters" 
-        :key="filter" 
-        :class="['filter-btn', { active: activeFilter === filter }]"
-        @click="activeFilter = filter"
-      >
+      <button v-for="filter in filters" :key="filter" :class="['filter-btn', { active: activeFilter === filter }]"
+        @click="activeFilter = filter">
         {{ filter }}
       </button>
     </div>
 
     <div v-if="loading" class="loading">Загрузка вашей коллекции...</div>
-    
     <div v-else class="media-grid">
-      <div 
-        v-for="item in filteredItems" 
-        :key="item.id" 
-        class="media-card"
-      >
-        <div class="media-poster">
-          {{ item.type === 'movie' ? '🎥' : item.type === 'series' ? '📺' : '🇯🇵' }}
-        </div>
-        <div class="media-info">
-          <h3 class="media-title">{{ item.title }}</h3>
-          <span class="media-status" :class="item.status">
-            {{ statusLabels[item.status] }}
-          </span>
-          <div v-if="item.rating" class="media-rating">
-            ★ {{ item.rating }}/10
-          </div>
-        </div>
-      </div>
+      <MediaCard v-for="item in filteredItems" :item="item" :key="item.id" />
     </div>
 
-    <button class="add-btn" @click="showAddForm = true">
-      + Добавить
+    <button class="add-btn" @click="showAddForm">
+      +
     </button>
   </div>
 </template>
 
 <script>
+import Header from './Header.vue';
+import MediaCard from './MediaCard.vue';
+
 export default {
   name: "App",
+
+  components: {
+    Header,
+    MediaCard,
+  },
+
   data() {
     return {
       mediaItems: [],
@@ -68,23 +47,24 @@ export default {
         completed: 'Просмотрено',
         dropped: 'Брошено'
       },
-      showAddForm: false
     }
   },
+
   computed: {
     filteredItems() {
       return this.mediaItems.filter(item => {
-        const matchesFilter = this.activeFilter === 'Все' || 
+        const matchesFilter = this.activeFilter === 'Все' ||
           (this.activeFilter === 'Фильмы' && item.type === 'movie') ||
           (this.activeFilter === 'Сериалы' && item.type === 'series') ||
           (this.activeFilter === 'Аниме' && item.type === 'anime');
-        
+
         const matchesSearch = item.title.toLowerCase().includes(this.searchQuery.toLowerCase());
-        
+
         return matchesFilter && matchesSearch;
       });
     }
   },
+
   async created() {
     try {
       const response = await axios.get('/media');
@@ -95,11 +75,18 @@ export default {
     } finally {
       this.loading = false;
     }
+  },
+
+  methods: {
+    showAddForm() {
+
+    }
   }
+
 }
 </script>
 
-<style scoped>
+<style>
 /* Основные стили */
 .app-container {
   max-width: 1200px;
