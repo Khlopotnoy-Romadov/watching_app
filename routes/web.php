@@ -17,3 +17,4 @@ Route::get('/test', function() {
 });
 
 Route::get('/media', [MediaController::class, 'index']);
+Route::post('/media', [MediaController::class, 'store']);

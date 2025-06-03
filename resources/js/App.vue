@@ -19,27 +19,28 @@
     <div class="pa-4 text-center">
       <v-dialog v-model="dialog" max-width="800">
         <template v-slot:activator="{ props: activatorProps }">
-          <button class="add-btn" text="Добавить медиа" variant="tonal"
-            v-bind="activatorProps"> + </button>
+          <button class="add-btn" text="Добавить медиа" variant="tonal" v-bind="activatorProps"> + </button>
         </template>
 
         <v-card title="Добавить медиа">
           <v-card-text>
             <v-row dense>
-              <v-col cols="12" md="4" sm="6">
-                <v-text-field label="Введите название" required></v-text-field>
+              <v-col cols="3" sm="6">
+                <v-text-field label="Введите название" v-model="newMedia.title" required></v-text-field>
               </v-col>
 
-              <v-col cols="12" sm="6">
-                <v-autocomplete
-                  :items="['Фильм', 'Сериал', 'Аниме']"
-                  label="Выберите тип" auto-select-first multiple></v-autocomplete>
+              <v-col cols="3" sm="6">
+                <v-select v-model="newMedia.type" :items="['Фильм', 'Сериал', 'Аниме']" label="Выберите тип"
+                  auto-select-first></v-select>
               </v-col>
 
-              <v-col cols="12" sm="6">
-                <v-autocomplete
-                  :items="['Просмотрено', 'Смотрю', 'Запланировано', 'Брошено']"
-                  label="Выберите статус просмотра" auto-select-first multiple></v-autocomplete>
+              <v-col cols="3" sm="6">
+                <v-select v-model="newMedia.status" :items="['Просмотрено', 'Смотрю', 'Запланировано', 'Брошено']"
+                  label="Выберите статус просмотра" auto-select-first></v-select>
+              </v-col>
+
+              <v-col cols="3" sm="6">
+                <v-text-field label="Введите количество эпизодов" v-model="newMedia.episodes" required></v-text-field>
               </v-col>
 
             </v-row>
@@ -51,7 +52,7 @@
           <v-card-actions>
             <v-spacer></v-spacer>
             <v-btn text="Отменить" variant="plain" @click="dialog = false"></v-btn>
-            <v-btn color="primary" text="Сохранить" variant="tonal" @click="dialog = false"></v-btn>
+            <v-btn color="primary" text="Сохранить" variant="tonal" @click="saveMedia"></v-btn>
           </v-card-actions>
         </v-card>
       </v-dialog>
@@ -87,6 +88,12 @@ export default {
         dropped: 'Брошено'
       },
       dialog: false,
+      newMedia: {
+        title: '',
+        type: '',
+        status: '',
+        episodes: 0
+      }
     }
   },
 
@@ -105,22 +112,76 @@ export default {
     }
   },
 
-  async created() {
-    try {
-      const response = await axios.get('/media');
-      this.mediaItems = response.data;
-    } catch (err) {
-      this.error = 'Ошибка загрузки данных';
-      console.error(err);
-    } finally {
-      this.loading = false;
-    }
+  async mounted() {
+    await this.loadMedia()
   },
 
   methods: {
-    showAddForm() {
+    async saveMedia() {
+      try {
+        // Преобразуем данные в формат, понятный серверу
+        const mediaData = {
+          title: this.newMedia.title,
+          type: this.mapTypeToServer(this.newMedia.type),
+          status: this.mapStatusToServer(this.newMedia.status),
+          episodes: parseInt(this.newMedia.episodes) 
+        };
+        
+        const response = await axios.post('/media', mediaData);
+        
+        // Добавляем новое медиа в список
+        this.mediaItems.push(response.data);
+        
+        // Закрываем диалог и сбрасываем форму
+        this.dialog = false;
+        this.resetForm();
+        
+      } catch (error) {
+        console.error('Ошибка при сохранении:', error);
+        alert('Не удалось сохранить медиа');
+      }
+    },
 
-    }
+    async loadMedia() {
+      try {
+        const response = await axios.get('/media');
+        this.mediaItems = response.data;
+        console.log(this.mediaItems)
+      } catch (err) {
+        this.error = 'Ошибка загрузки данных';
+        console.error(err);
+      } finally {
+        this.loading = false;
+      }
+    },
+
+    resetForm() {
+      this.newMedia = {
+        title: '',
+        type: '',
+        status: '',
+        episodes: 0
+      };
+    },
+
+    mapTypeToServer(type) {
+      const types = {
+        'Фильм': 'movie',
+        'Сериал': 'series',
+        'Аниме': 'anime'
+      };
+      return types[type];
+    },
+    
+    mapStatusToServer(status) {
+      const statuses = {
+        'Запланировано': 'planned',
+        'Смотрю': 'watching',
+        'Просмотрено': 'completed',
+        'Брошено': 'dropped'
+      };
+      return statuses[status];
+    },
   }
 
 }
