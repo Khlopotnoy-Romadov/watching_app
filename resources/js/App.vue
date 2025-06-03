@@ -15,9 +15,48 @@
       <MediaCard v-for="item in filteredItems" :item="item" :key="item.id" />
     </div>
 
-    <button class="add-btn" @click="showAddForm">
-      +
-    </button>
+
+    <div class="pa-4 text-center">
+      <v-dialog v-model="dialog" max-width="800">
+        <template v-slot:activator="{ props: activatorProps }">
+          <button class="add-btn" text="Добавить медиа" variant="tonal"
+            v-bind="activatorProps"> + </button>
+        </template>
+
+        <v-card title="Добавить медиа">
+          <v-card-text>
+            <v-row dense>
+              <v-col cols="12" md="4" sm="6">
+                <v-text-field label="Введите название" required></v-text-field>
+              </v-col>
+
+              <v-col cols="12" sm="6">
+                <v-autocomplete
+                  :items="['Фильм', 'Сериал', 'Аниме']"
+                  label="Выберите тип" auto-select-first multiple></v-autocomplete>
+              </v-col>
+
+              <v-col cols="12" sm="6">
+                <v-autocomplete
+                  :items="['Просмотрено', 'Смотрю', 'Запланировано', 'Брошено']"
+                  label="Выберите статус просмотра" auto-select-first multiple></v-autocomplete>
+              </v-col>
+
+            </v-row>
+
+          </v-card-text>
+
+          <v-divider></v-divider>
+
+          <v-card-actions>
+            <v-spacer></v-spacer>
+            <v-btn text="Отменить" variant="plain" @click="dialog = false"></v-btn>
+            <v-btn color="primary" text="Сохранить" variant="tonal" @click="dialog = false"></v-btn>
+          </v-card-actions>
+        </v-card>
+      </v-dialog>
+    </div>
+
   </div>
 </template>
 
@@ -47,6 +86,7 @@ export default {
         completed: 'Просмотрено',
         dropped: 'Брошено'
       },
+      dialog: false,
     }
   },
 

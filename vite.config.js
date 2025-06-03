@@ -1,6 +1,7 @@
 import { defineConfig } from 'vite'
 import vue from '@vitejs/plugin-vue'
-import laravel from 'laravel-vite-plugin'  // Добавьте этот плагин
+import laravel from 'laravel-vite-plugin' 
+import vuetify from 'vite-plugin-vuetify'
 
 export default defineConfig({
     plugins: [
@@ -8,6 +9,7 @@ export default defineConfig({
             input: ['resources/js/app.js'],
             refresh: true,
         }),
-        vue()
+        vue(),
+        vuetify()
     ],
 })
