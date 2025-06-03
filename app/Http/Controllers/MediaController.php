@@ -52,12 +52,8 @@ class MediaController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(Request $request, string $id)
+    public function update(MediaItem $mediaItem)
     {
-            // Проверка прав доступа
-        if ($mediaItem->user_id !== auth()->id()) {
-            return response()->json(['error' => 'Недостаточно прав'], 403);
-        }
 
         // Валидация
         $data = $request->validate([
@@ -78,8 +74,11 @@ class MediaController extends Controller
     /**
      * Remove the specified resource from storage.
      */
-    public function destroy(string $id)
+    public function destroy(Media $media)
     {
-        //
+
+        $media->delete();
+
+        return response()->json(['message' => 'Медиа успешно удалено']);
     }
 }

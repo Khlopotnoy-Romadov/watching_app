@@ -12,7 +12,7 @@
 
     <div v-if="loading" class="loading">Загрузка вашей коллекции...</div>
     <div v-else class="media-grid">
-      <MediaCard v-for="item in filteredItems" :item="item" :key="item.id" />
+      <MediaCard v-for="item in filteredItems" :item="item" :key="item.id" @deleted="deleteMedia"/>
     </div>
 
 
@@ -124,18 +124,18 @@ export default {
           title: this.newMedia.title,
           type: this.mapTypeToServer(this.newMedia.type),
           status: this.mapStatusToServer(this.newMedia.status),
-          episodes: parseInt(this.newMedia.episodes) 
+          episodes: parseInt(this.newMedia.episodes)
         };
-        
+
         const response = await axios.post('/media', mediaData);
-        
+
         // Добавляем новое медиа в список
         this.mediaItems.push(response.data);
-        
+
         // Закрываем диалог и сбрасываем форму
         this.dialog = false;
         this.resetForm();
-        
+
       } catch (error) {
         console.error('Ошибка при сохранении:', error);
         alert('Не удалось сохранить медиа');
@@ -146,7 +146,7 @@ export default {
       try {
         const response = await axios.get('/media');
         this.mediaItems = response.data;
-        console.log(this.mediaItems)
+        // console.log(this.mediaItems)
       } catch (err) {
         this.error = 'Ошибка загрузки данных';
         console.error(err);
@@ -172,7 +172,7 @@ export default {
       };
       return types[type];
     },
-    
+
     mapStatusToServer(status) {
       const statuses = {
         'Запланировано': 'planned',
@@ -182,6 +182,15 @@ export default {
       };
       return statuses[status];
     },
+
+    async deleteMedia(mediaId) {
+      try {
+        await axios.delete(`media/${mediaId}`);
+        this.mediaItems = this.mediaItems.filter(item => item.id !== mediaId);
+      } catch (error) {
+        console.error('Ошибка удаления:', error);
+      }
+    }
   }
 
 }
@@ -266,6 +275,7 @@ export default {
 }
 
 .media-card {
+  position: relative;
   background: white;
   border-radius: 12px;
   overflow: hidden;
@@ -341,24 +351,65 @@ export default {
   position: fixed;
   bottom: 2rem;
   right: 2rem;
-  width: 60px;
-  height: 60px;
+  width: 80px;
+  height: 80px;
   border-radius: 50%;
   background: #42b983;
   color: white;
   border: none;
-  font-size: 2rem;
+  font-size: 1.5rem;
   cursor: pointer;
   box-shadow: 0 4px 15px rgba(66, 185, 131, 0.4);
   transition: all 0.3s;
   display: flex;
   align-items: center;
   justify-content: center;
+  z-index: 100;
 }
 
 .add-btn:hover {
   transform: scale(1.1);
+  background: #3aa876;
   box-shadow: 0 6px 20px rgba(66, 185, 131, 0.6);
+}
+
+
+/* Кнопка редактирования */
+.edit-btn {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: #3498db;
+  color: white;
+  border: none;
+  font-size: 1rem;
+  cursor: pointer;
+  box-shadow: 0 2px 10px rgba(52, 152, 219, 0.4);
+  transition: all 0.3s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 10;
+}
+
+.edit-btn:hover {
+  transform: scale(1.1);
+  background: #2980b9;
+  box-shadow: 0 4px 15px rgba(52, 152, 219, 0.6);
+}
+
+.delete-btn {
+  background: #ff6b6b;
+  color: white;
+  border: none;
+  transition: all 0.3s;
+}
+
+.delete-btn:hover {
+  background: #fa5252;
 }
 
 /* Состояние загрузки */
