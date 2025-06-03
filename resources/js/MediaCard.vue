@@ -11,11 +11,16 @@
             <div v-if="item.rating" class="media-rating">
                 ★ {{ item.rating }}/10
             </div>
+            <div>
+                Просмотрено {{ item.episodes_watched }} из {{item.total_episodes}}
+            </div>
         </div>
     </div>
 </template>
 <script>
 export default {
+
+    name: MediaCard,
 
     props: {
         item: Object,

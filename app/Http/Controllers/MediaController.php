@@ -54,7 +54,25 @@ class MediaController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+            // Проверка прав доступа
+        if ($mediaItem->user_id !== auth()->id()) {
+            return response()->json(['error' => 'Недостаточно прав'], 403);
+        }
+
+        // Валидация
+        $data = $request->validate([
+            'status' => 'sometimes|in:planned,watching,completed,dropped',
+            'rating' => 'sometimes|integer|between:0,10',
+            'notes' => 'sometimes|string',
+            'poster_url' => 'sometimes|url',
+            'episodes_watched' => 'sometimes|integer',
+            'total_episodes' => 'sometimes|integer'
+        ]);
+
+        // Обновление
+        $mediaItem->update($data);
+
+        return response()->json($mediaItem);
     }
 
     /**

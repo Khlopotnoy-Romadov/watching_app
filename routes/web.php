@@ -18,3 +18,4 @@ Route::get('/test', function() {
 
 Route::get('/media', [MediaController::class, 'index']);
 Route::post('/media', [MediaController::class, 'store']);
+Route::patch('/media/{mediaItem}', [MediaController::class, 'update']);
