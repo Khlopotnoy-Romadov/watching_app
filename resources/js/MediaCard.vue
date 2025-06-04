@@ -18,7 +18,7 @@
 
 
             <div>
-                {{ item.episodes_watched }} из {{ item.total_episodes }}
+                {{ item.episodes_watched }} из {{ item.total_episodes }} эпизодов просмотрено
             </div>
         </div>
 
@@ -47,9 +47,20 @@
                                     label="Выберите статус просмотра" auto-select-first></v-select>
                             </v-col>
 
-                            <!-- <v-col cols="3" sm="6">
-                <v-text-field label="Введите количество эпизодов" v-model="newMedia.episodes" required></v-text-field>
-              </v-col> -->
+                            <v-col cols="3" sm="6">
+                                <v-text-field label="Введите количество просмотренных эпизодов"
+                                    v-model="changeMedia.episodes_watched" required></v-text-field>
+                            </v-col>
+
+                            <v-col cols="3" sm="6">
+                                <v-text-field label="Введите количество эпизодов всего"
+                                    v-model="changeMedia.total_episodes" required></v-text-field>
+                            </v-col>
+
+                            <v-col cols="3" sm="6">
+                                <v-select v-model="changeMedia.rating" :items="[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]" label="Выберите оценку от 1 до 10" 
+                                persistent-hint></v-select>
+                            </v-col>
 
                         </v-row>
 
@@ -59,7 +70,7 @@
 
                     <v-card-actions>
                         <v-spacer></v-spacer>
-                        <v-btn text="Отменить" variant="plain" @click="dialog = false"></v-btn>
+                        <v-btn text="Отменить" variant="plain" @click="cancelChanges"></v-btn>
                         <v-btn color="primary" text="Сохранить" variant="tonal" @click="saveChanges"></v-btn>
                     </v-card-actions>
                 </v-card>
@@ -91,34 +102,77 @@ export default {
             dialog: false,
             changeMedia: {
                 title: this.item.title,
-                type: this.mapStatusToType(this.item.type),
-                status: this.mapStatusToShow(this.item.status),
+                type: this.mapType(this.item.type, true),
+                status: this.mapStatus(this.item.status, true),
+                episodes_watched: this.item.episodes_watched,
+                total_episodes: this.item.total_episodes,
+                rating: this.item.rating
             },
         }
     },
 
     methods: {
-        mapStatusToShow(status) {
+        mapStatus(status, toShow) {
+            if (toShow) {
+                const statuses = {
+                    'planned': 'Запланировано',
+                    'watching': 'Смотрю',
+                    'completed': 'Просмотрено',
+                    'dropped': 'Брошено'
+                }
+                return statuses[status]
+            }
+
             const statuses = {
-                'planned': 'Запланировано',
-                'watching': 'Смотрю',
-                'completed': 'Просмотрено',
-                'dropped': 'Брошено'
+                'Запланировано': 'planned',
+                'Смотрю': 'watching',
+                'Просмотрено': 'completed',
+                'Брошено': 'dropped'
             };
+
             return statuses[status];
         },
 
-        mapStatusToType(type) {
+        mapType(type, toShow) {
+
+            if (toShow) {
+                const types = {
+                    'movie': 'Фильм',
+                    'series': 'Сериал',
+                    'anime': 'Аниме'
+                };
+
+                return types[type];
+            }
+
             const types = {
-                'movie': 'Фильм',
-                'series': 'Сериал',
-                'anime': 'Аниме'
+                'Фильм': 'movie',
+                'Сериал': 'series',
+                'Аниме': 'anime'
             };
             return types[type];
         },
 
+        cancelChanges() {
+            this.dialog = false
+            this.changeMedia = {
+                title: this.item.title,
+                type: this.mapType(this.item.type, true),
+                status: this.mapStatus(this.item.status, true),
+                episodes_watched: this.item.episodes_watched,
+                total_episodes: this.item.total_episodes,
+                rating: this.item.rating
+            }
+        },
+
         saveChanges() {
             this.dialog = false
+            this.item.title = this.changeMedia.title
+            this.item.type = this.mapType(this.changeMedia.type, false)
+            this.item.status = this.mapStatus(this.changeMedia.status, false)
+            this.item.episodes_watched = this.changeMedia.episodes_watched
+            this.item.total_episodes = this.changeMedia.total_episodes
+            this.item.rating = this.changeMedia.rating
         },
 
         deleteMedia() {

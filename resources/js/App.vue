@@ -12,7 +12,7 @@
 
     <div v-if="loading" class="loading">Загрузка вашей коллекции...</div>
     <div v-else class="media-grid">
-      <MediaCard v-for="item in filteredItems" :item="item" :key="item.id" @deleted="deleteMedia"/>
+      <MediaCard v-for="item in filteredItems" :item="item" :key="item.id" @deleted="deleteMedia" />
     </div>
 
 
@@ -40,7 +40,13 @@
               </v-col>
 
               <v-col cols="3" sm="6">
-                <v-text-field label="Введите количество эпизодов" v-model="newMedia.episodes" required></v-text-field>
+                <v-text-field label="Введите количество просмотренных эпизодов" v-model="newMedia.episodes_watched"
+                  required></v-text-field>
+              </v-col>
+
+              <v-col cols="3" sm="6">
+                <v-text-field label="Введите количество эпизодов всего" v-model="newMedia.total_episodes"
+                  required></v-text-field>
               </v-col>
 
             </v-row>
@@ -92,7 +98,8 @@ export default {
         title: '',
         type: '',
         status: '',
-        episodes: 0
+        episodes_watched: 0,
+        total_episodes: 1,
       }
     }
   },
@@ -124,7 +131,8 @@ export default {
           title: this.newMedia.title,
           type: this.mapTypeToServer(this.newMedia.type),
           status: this.mapStatusToServer(this.newMedia.status),
-          episodes: parseInt(this.newMedia.episodes)
+          episodes_watched: parseInt(this.newMedia.episodes_watched),
+          total_episodes: parseInt(this.newMedia.total_episodes)
         };
 
         const response = await axios.post('/media', mediaData);
@@ -146,7 +154,7 @@ export default {
       try {
         const response = await axios.get('/media');
         this.mediaItems = response.data;
-        // console.log(this.mediaItems)
+        console.log(this.mediaItems)
       } catch (err) {
         this.error = 'Ошибка загрузки данных';
         console.error(err);
@@ -160,8 +168,9 @@ export default {
         title: '',
         type: '',
         status: '',
-        episodes: 0
-      };
+        episodes_watched: 0,
+        total_episodes: 1,
+      }
     },
 
     mapTypeToServer(type) {
