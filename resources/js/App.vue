@@ -12,7 +12,8 @@
 
     <div v-if="loading" class="loading">Загрузка вашей коллекции...</div>
     <div v-else class="media-grid">
-      <MediaCard v-for="item in filteredItems" :item="item" :key="item.id" @deleted="deleteMedia" />
+      <MediaCard v-for="item in filteredItems" :item="item" :key="item.id" @deleted="deleteMedia"
+        @changed="changeMedia" />
     </div>
 
 
@@ -198,6 +199,23 @@ export default {
         this.mediaItems = this.mediaItems.filter(item => item.id !== mediaId);
       } catch (error) {
         console.error('Ошибка удаления:', error);
+      }
+    },
+
+    async changeMedia(mediaItem) {
+      console.log(mediaItem)
+      try {
+        await axios.patch(`media/${mediaItem.id}`, {
+          title: mediaItem.title,
+          type: mediaItem.type,
+          status: mediaItem.status,
+          episodes_watched: Number(mediaItem.episodes_watched),
+          total_episodes: Number(mediaItem.total_episodes),
+          rating: Number(mediaItem.rating),
+        }
+        );
+      } catch (error) {
+        console.error('Ошибка редактирования:', error);
       }
     }
   }

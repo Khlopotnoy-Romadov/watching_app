@@ -173,6 +173,8 @@ export default {
             this.item.episodes_watched = this.changeMedia.episodes_watched
             this.item.total_episodes = this.changeMedia.total_episodes
             this.item.rating = this.changeMedia.rating
+
+            this.$emit('changed', this.item)
         },
 
         deleteMedia() {

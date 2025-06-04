@@ -52,11 +52,13 @@ class MediaController extends Controller
     /**
      * Update the specified resource in storage.
      */
-    public function update(MediaItem $mediaItem)
+    public function update(Request $request, Media $media)
     {
+        \Log::debug('Request data:', $request->all()); // Логируем входящие данные
 
-        // Валидация
-        $data = $request->validate([
+        $validated = $request->validate([
+            'title' => 'sometimes|string|max:255',
+            'type' => 'sometimes|in:movie,series,anime',
             'status' => 'sometimes|in:planned,watching,completed,dropped',
             'rating' => 'sometimes|integer|between:0,10',
             'notes' => 'sometimes|string',
@@ -65,10 +67,15 @@ class MediaController extends Controller
             'total_episodes' => 'sometimes|integer'
         ]);
 
-        // Обновление
-        $mediaItem->update($data);
+        \Log::debug('Validated data:', $validated); // Логируем после валидации
 
-        return response()->json($mediaItem);
+        try {
+            $media->update($validated);
+            return response()->json($media);
+        } catch (\Exception $e) {
+            \Log::error('Update error:', ['error' => $e->getMessage()]);
+            return response()->json(['error' => 'Server error'], 500);
+        }
     }
 
     /**
