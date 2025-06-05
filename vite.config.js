@@ -10,6 +10,9 @@ export default defineConfig({
             refresh: true,
         }),
         vue(),
-        vuetify()
+        vuetify({
+            autoImport: true,
+            styles: 'none'
+        })
     ],
 })
